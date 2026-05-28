@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="km" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងបញ្ជីភ្ញៀវអាពាហ៍ពិពាហ៍</title>
+    <!-- Google Fonts - Kantumruy Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        kantumruy: ['"Kantumruy Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+        /* Custom scrollbar for table */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-slate-200 dark:border-gray-700 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-rose-500 text-white rounded-xl shadow-md shadow-rose-500/20">
+                    <i class="fa-solid fa-heart-crack text-xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">ប្រព័ន្ធគ្រប់គ្រងបញ្ជីភ្ញៀវ</h1>
+                    <p class="text-xs text-rose-500 font-medium">កម្មវិធីអាពាហ៍ពិពាហ៍</p>
+                </div>
+            </div>
+            
+            <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition-all duration-200 text-slate-700 dark:text-yellow-400">
+                <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Dashboard & Chart Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Stats Cards (8 columns on large screen) -->
+            <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <!-- Card 1 -->
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-gray-400">ភ្ញៀវសរុប (ក្រុម)</span>
+                        <div class="p-2 bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 rounded-lg"><i class="fa-solid fa-envelope"></i></div>
+                    </div>
+                    <div>
+                        <span id="statTotalGuests" class="text-2xl sm:text-3xl font-bold">0</span>
+                        <span class="text-xs text-slate-400 block mt-1">ការអញ្ជើញ</span>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-gray-400">អ្នកចូលរួមសរុប</span>
+                        <div class="p-2 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400 rounded-lg"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div>
+                        <span id="statTotalPeople" class="text-2xl sm:text-3xl font-bold">0</span>
+                        <span class="text-xs text-slate-400 block mt-1">នាក់ (បូករួមដៃគូ)</span>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-gray-400">ចងដៃសរុប (USD)</span>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 rounded-lg"><i class="fa-solid fa-dollar-sign"></i></div>
+                    </div>
+                    <div>
+                        <span id="statTotalUSD" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">$0.00</span>
+                        <span class="text-xs text-slate-400 block mt-1">ប្រាក់ដុល្លារ</span>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-gray-400">ចងដៃសរុប (KHR)</span>
+                        <div class="p-2 bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400 rounded-lg"><span class="font-bold">៛</span></div>
+                    </div>
+                    <div>
+                        <span id="statTotalKHR" class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">0 ៛</span>
+                        <span class="text-xs text-slate-400 block mt-1">ប្រាក់រៀល</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Card (4 columns on large screen) -->
+            <div class="lg:col-span-4 bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col transition-all">
+                <h3 class="text-sm font-bold mb-3 text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-rose-500"></i> សមាមាត្រប្រាក់ចងដៃ (គិតជា USD)
+                </h3>
+                <div class="relative flex-1 min-h-[160px] flex items-center justify-center">
+                    <canvas id="giftChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace (Form + Table) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Registration Form -->
+            <div class="lg:col-span-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm sticky top-24">
+                <div class="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100 dark:border-gray-700">
+                    <i class="fa-solid fa-user-plus text-rose-500 text-lg"></i>
+                    <h2 id="formTitle" class="text-lg font-bold text-slate-900 dark:text-white">ចុះឈ្មោះភ្ញៀវថ្មី</h2>
+                </div>
+
+                <form id="guestForm" class="space-y-4">
+                    <input type="hidden" id="guestId">
+                    
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">ឈ្មោះភ្ញៀវ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="guestName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">លេខទូរស័ព្ទ</label>
+                            <input type="tel" id="guestPhone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">ប្រភេទទំនាក់ទំនង <span class="text-rose-500">*</span></label>
+                            <select id="guestRelation" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                                <option value="គ្រួសារខាងកូនស្រី">គ្រួសារខាងកូនស្រី</option>
+                                <option value="គ្រួសារខាងកូនកំលោះ">គ្រួសារខាងកូនកំលោះ</option>
+                                <option value="មិត្តភក្តិ">មិត្តភក្តិ</option>
+                                <option value="រួមការងារ">រួមការងារ</option>
+                                <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">ចំនួនអ្នកមកជាមួយ</label>
+                            <input type="number" id="guestCompanions" min="0" value="0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">អាស័យដ្ឋាន</label>
+                            <input type="text" id="guestAddress" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                        <div class="sm:col-span-8">
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">ចំនួនប្រាក់ចងដៃ</label>
+                            <input type="number" id="guestAmount" min="0" value="0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">រូបិយប័ណ្ណ</label>
+                            <select id="guestCurrency" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                                <option value="USD">USD ($)</option>
+                                <option value="KHR">KHR (៛)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-gray-400">កំណត់សម្គាល់</label>
+                        <textarea id="guestNotes" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" id="btnSubmit" class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-semibold rounded-xl transition-all text-sm shadow-md shadow-rose-500/20">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> រក្សាទុក
+                        </button>
+                        <button type="button" id="btnCancel" class="hidden px-4 py-2.5 bg-slate-100 dark:bg-gray-700 text-slate-600 dark:text-gray-300 hover:bg-slate-200 dark:hover:bg-gray-600 rounded-xl transition-all text-sm">
+                            បោះបង់
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side: Guest List -->
+            <div class="lg:col-span-8 space-y-4">
+                <!-- Search & Filters -->
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="relative w-full sm:max-w-xs">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input type="text" id="searchQuery" placeholder="ស្វែងរកតាមឈ្មោះ ឬលេខទូរស័ព្ទ..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all text-sm">
+                    </div>
+                    <div class="text-xs text-slate-400 dark:text-gray-400 w-full sm:w-auto text-right font-medium">
+                        បង្ហាញបាន <span id="filteredCount" class="text-rose-500 font-bold">0</span> នាក់
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-slate-100 dark:border-gray-700 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-gray-700/50 text-slate-500 dark:text-gray-400 text-xs font-semibold border-b border-slate-100 dark:border-gray-700">
+                                    <th class="py-4 px-4 text-center w-12">ល.រ</th>
+                                    <th class="py-4 px-4">ឈ្មោះភ្ញៀវ</th>
+                                    <th class="py-4 px-4">លេខទូរស័ព្ទ</th>
+                                    <th class="py-4 px-4">ប្រភេទ</th>
+                                    <th class="py-4 px-4 text-center">មកជាមួយ</th>
+                                    <th class="py-4 px-4 text-right">ប្រាក់ចងដៃ</th>
+                                    <th class="py-4 px-4 text-center">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guestTableBody" class="divide-y divide-slate-100 dark:divide-gray-700 text-sm">
+                                <!-- Dynamic rows go here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden flex flex-col items-center justify-center py-16 text-slate-400 dark:text-gray-500">
+                        <i class="fa-solid fa-box-open text-4xl mb-3 text-slate-300 dark:text-gray-600"></i>
+                        <p class="text-sm font-medium">មិនមានទិន្នន័យភ្ញៀវឡើយ</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Application Script -->
+    <script>
+        // Default Mock Data for Demonstration
+        const mockGuests = [
+            { id: "1", name: "សុខ ជា", phone: "012345678", address: "ភ្នំពេញ", relationship: "មិត្តភក្តិ", companions: 1, amount: 50, currency: "USD", notes: "មិត្តវិទ្យាល័យ" },
+            { id: "2", name: "កែវ សុភ័ក្ត្រ", phone: "098765432", address: "ខេត្តកណ្តាល", relationship: "គ្រួសារខាងកូនស្រី", companions: 2, amount: 200000, currency: "KHR", notes: "" },
+            { id: "3", name: "ចាន់ មុន្នី", phone: "015555666", address: "ភ្នំពេញ", relationship: "រួមការងារ", companions: 0, amount: 30, currency: "USD", notes: "ប្រធានផ្នែក" }
+        ];
+
+        // State variables
+        let guests = JSON.parse(localStorage.getItem('wedding_guests'));
+        if (!guests || guests.length === 0) {
+            guests = mockGuests;
+            localStorage.setItem('wedding_guests', JSON.stringify(guests));
+        }
+        let editId = null;
+        let chartInstance = null;
+
+        // Elements
+        const guestForm = document.getElementById('guestForm');
+        const guestIdInput = document.getElementById('guestId');
+        const guestNameInput = document.getElementById('guestName');
+        const guestPhoneInput = document.getElementById('guestPhone');
+        const guestRelationInput = document.getElementById('guestRelation');
+        const guestCompanionsInput = document.getElementById('guestCompanions');
+        const guestAddressInput = document.getElementById('guestAddress');
+        const guestAmountInput = document.getElementById('guestAmount');
+        const guestCurrencyInput = document.getElementById('guestCurrency');
+        const guestNotesInput = document.getElementById('guestNotes');
+        
+        const formTitle = document.getElementById('formTitle');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnCancel = document.getElementById('btnCancel');
+        const searchQuery = document.getElementById('searchQuery');
+        const guestTableBody = document.getElementById('guestTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const filteredCount = document.getElementById('filteredCount');
+
+        // Theme Switcher Setup
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        // Initialize theme on load
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeIcon.className = "fa-solid fa-sun text-lg";
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeIcon.className = "fa-solid fa-moon text-lg";
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                themeIcon.className = "fa-solid fa-moon text-lg";
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.className = "fa-solid fa-sun text-lg";
+            }
+            render(); // Re-render to update Chart.js colors based on theme
+        });
+
+        // Event Listeners
+        guestForm.addEventListener('submit', handleFormSubmit);
+        btnCancel.addEventListener('click', resetForm);
+        searchQuery.addEventListener('input', render);
+
+        // Save Data to Local Storage
+        function saveData() {
+            localStorage.setItem('wedding_guests', JSON.stringify(guests));
+        }
+
+        // Handle Add/Edit Form Submit
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const guestData = {
+                id: editId || Date.now().toString(),
+                name: guestNameInput.value.trim(),
+                phone: guestPhoneInput.value.trim() || 'N/A',
+                relationship: guestRelationInput.value,
+                companions: parseInt(guestCompanionsInput.value) || 0,
+                address: guestAddressInput.value.trim() || 'N/A',
+                amount: parseFloat(guestAmountInput.value) || 0,
+                currency: guestCurrencyInput.value,
+                notes: guestNotesInput.value.trim()
+            };
+
+            if (editId) {
+                // Update mode
+                guests = guests.map(g => g.id === editId ? guestData : g);
+            } else {
+                // Add mode
+                guests.unshift(guestData); // Put newer guest on top
+            }
+
+            saveData();
+            resetForm();
+            render();
+        }
+
+        // Edit Guest Data
+        window.editGuest = function(id) {
+            const guest = guests.find(g => g.id === id);
+            if (!guest) return;
+
+            editId = guest.id;
+            guestIdInput.value = guest.id;
+            guestNameInput.value = guest.name;
+            guestPhoneInput.value = guest.phone === 'N/A' ? '' : guest.phone;
+            guestRelationInput.value = guest.relationship;
+            guestCompanionsInput.value = guest.companions;
+            guestAddressInput.value = guest.address === 'N/A' ? '' : guest.address;
+            guestAmountInput.value = guest.amount;
+            guestCurrencyInput.value = guest.currency;
+            guestNotesInput.value = guest.notes;
+
+            formTitle.textContent = "កែប្រែព័ត៌មានភ្ញៀវ";
+            btnSubmit.innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> កែប្រែទិន្នន័យ`;
+            btnCancel.classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Delete Guest Data
+        window.deleteGuest = function(id) {
+            if (confirm("តើអ្នកពិតជាចង់លុបទិន្នន័យរបស់ភ្ញៀវរូបនេះមែនទេ?")) {
+                guests = guests.filter(g => g.id !== id);
+                if (editId === id) resetForm();
+                saveData();
+                render();
+            }
+        }
+
+        // Reset Form
+        function resetForm() {
+            editId = null;
+            guestForm.reset();
+            guestIdInput.value = '';
+            formTitle.textContent = "ចុះឈ្មោះភ្ញៀវថ្មី";
+            btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1"></i> រក្សាទុក`;
+            btnCancel.classList.add('hidden');
+        }
+
+        // Update Dashboard Chart
+        function updatePieChart(usdValue, khrInUsdValue) {
+            const ctx = document.getElementById('giftChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const labelColor = isDark ? '#e2e8f0' : '#334155';
+
+            chartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['USD ($)', 'KHR (គិតជា USD)'],
+                    datasets: [{
+                        data: [usdValue, khrInUsdValue],
+                        backgroundColor: ['#f43f5e', '#10b981'],
+                        borderColor: isDark ? '#1f2937' : '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: labelColor,
+                                font: {
+                                    family: 'Kantumruy Pro',
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` $${context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Format Currency Helper
+        function formatCurrency(amount, currency) {
+            if (currency === 'USD') {
+                return `$${amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            } else {
+                return `${amount.toLocaleString()} ៛`;
+            }
+        }
+
+        // Main Render Function
+        function render() {
+            const query = searchQuery.value.toLowerCase().trim();
+            let filtered = guests;
+
+            // Search Filter
+            if (query) {
+                filtered = guests.filter(g => 
+                    g.name.toLowerCase().includes(query) || 
+                    g.phone.includes(query)
+                );
+            }
+
+            filteredCount.textContent = filtered.length;
+
+            // Stats Calculations
+            const totalGuests = guests.length;
+            const totalPeople = guests.reduce((sum, g) => sum + 1 + g.companions, 0);
+            
+            const totalUSD = guests.reduce((sum, g) => g.currency === 'USD' ? sum + g.amount : sum, 0);
+            const totalKHR = guests.reduce((sum, g) => g.currency === 'KHR' ? sum + g.amount : sum, 0);
+            
+            // Pie Chart Data: convert KHR to USD (KHR / 4000)
+            const khrInUsd = totalKHR / 4000;
+
+            // Update Stats Display
+            document.getElementById('statTotalGuests').textContent = totalGuests;
+            document.getElementById('statTotalPeople').textContent = totalPeople;
+            document.getElementById('statTotalUSD').textContent = formatCurrency(totalUSD, 'USD');
+            document.getElementById('statTotalKHR').textContent = formatCurrency(totalKHR, 'KHR');
+
+            // Render Chart
+            updatePieChart(totalUSD, khrInUsd);
+
+            // Render Table Rows
+            guestTableBody.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                filtered.forEach((guest, index) => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50/50 dark:hover:bg-gray-700/30 transition-colors border-b border-slate-100 dark:border-gray-700/50";
+                    row.innerHTML = `
+                        <td class="py-4 px-4 text-center font-semibold text-slate-400 dark:text-gray-500">${filtered.length - index}</td>
+                        <td class="py-4 px-4 font-semibold text-slate-900 dark:text-white">${guest.name}</td>
+                        <td class="py-4 px-4 text-slate-500 dark:text-gray-400 font-medium whitespace-nowrap">${guest.phone}</td>
+                        <td class="py-4 px-4">
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 dark:bg-gray-700 dark:text-gray-300">
+                                ${guest.relationship}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-center text-slate-500 dark:text-gray-400 font-semibold">${guest.companions}</td>
+                        <td class="py-4 px-4 text-right font-bold ${guest.currency === 'USD' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} whitespace-nowrap">
+                            ${formatCurrency(guest.amount, guest.currency)}
+                        </td>
+                        <td class="py-4 px-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editGuest('${guest.id}')" class="p-1.5 text-blue-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors" title="កែប្រែ">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteGuest('${guest.id}')" class="p-1.5 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors" title="លុប">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    guestTableBody.appendChild(row);
+                });
+            }
+        }
+
+        // Initial rendering on page load
+        render();
+    </script>
+</body>
+</html>
